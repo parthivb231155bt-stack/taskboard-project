@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <title>Care Plan Taskboard</title>
+  <style>
+    body { font-family: Arial; background:#f4f4f4; text-align:center; }
+    .board { display:flex; justify-content:space-around; margin-top:20px; }
+    .column { background:white; padding:10px; width:30%; border-radius:10px; }
+    .task { background:lightblue; margin:10px; padding:10px; border-radius:5px; }
+    button { margin:5px; }
+  </style>
+</head>
+
+<body>
+
+<h1>Care Plan Taskboard</h1>
+
+<!-- Filter -->
+<div>
+  <button onclick="filterRole('all')">All</button>
+  <button onclick="filterRole('nurse')">Nurse</button>
+  <button onclick="filterRole('dietician')">Dietician</button>
+</div>
+
+<br>
+
+<input type="text" id="taskInput" placeholder="Enter task">
+<select id="role">
+  <option value="nurse">Nurse</option>
+  <option value="dietician">Dietician</option>
+</select>
+
+<button onclick="addTask()">Add Task</button>
+
+<div class="board">
+  <div class="column" id="todo"><h2>Todo</h2></div>
+  <div class="column" id="inprogress"><h2>In Progress</h2></div>
+  <div class="column" id="done"><h2>Done</h2></div>
+</div>
+
+<script>
+let tasks = [];
+
+function addTask() {
+  let text = document.getElementById("taskInput").value;
+  let role = document.getElementById("role").value;
+
+  if (text === "") return;
+
+  let task = {
+    id: Date.now(),
+    text,
+    role,
+    status: "todo"
+  };
+
+  tasks.push(task);
+  render();
+
+  document.getElementById("taskInput").value = "";
+}
+
+function render(filter="all") {
+  document.getElementById("todo").innerHTML = "<h2>Todo</h2>";
+  document.getElementById("inprogress").innerHTML = "<h2>In Progress</h2>";
+  document.getElementById("done").innerHTML = "<h2>Done</h2>";
+
+  tasks.forEach(task => {
+    if (filter !== "all" && task.role !== filter) return;
+
+    let div = document.createElement("div");
+    div.className = "task";
+    div.innerHTML = task.text + "<br><small>"+task.role+"</small><br><small>Due: Today</small>";
+
+    let btn = document.createElement("button");
+    btn.innerText = "Move";
+    btn.onclick = () => moveTask(task.id);
+
+    div.appendChild(btn);
+
+    document.getElementById(task.status).appendChild(div);
+  });
+}
+
+function moveTask(id) {
+  let task = tasks.find(t => t.id === id);
+
+  if (task.status === "todo") task.status = "inprogress";
+  else if (task.status === "inprogress") task.status = "done";
+
+  render();
+}
+
+function filterRole(role) {
+  render(role);
+}
+
+render();
+</script>
+
+</body>
+</html>
